@@ -111,6 +111,16 @@ async function getAllJobs(query: JobsQuery, includeDrafts = false) {
   };
 }
 
+async function getFeaturedJobs(limit = 4) {
+  return jobsModel
+    .find({
+      status: "published",
+      featured: true,
+    })
+    .sort({ createdAt: -1 })
+    .limit(limit);
+}
+
 async function getJobBySlug(slug: string) {
   const job = await jobsModel.findOneAndUpdate(
     { slug, status: "published" },
@@ -122,18 +132,37 @@ async function getJobBySlug(slug: string) {
     throw new AppError("Job not found.", 404);
   }
 
-  const relatedJobs = await jobsModel
+  const stronglyRelatedJobs = await jobsModel
     .find({
       _id: { $ne: job._id },
       status: "published",
-      $or: [{ category: job.category }, { company: job.company }, { tags: { $in: job.tags } }],
+      $or: [
+        { category: job.category },
+        { company: job.company },
+        { tags: { $in: job.tags } },
+        { skillsRequired: { $in: job.skillsRequired } },
+      ],
     })
     .sort({ featured: -1, createdAt: -1 })
     .limit(4);
 
+  const existingIds = stronglyRelatedJobs.map((relatedJob) => relatedJob._id);
+  const remainingSlots = Math.max(0, 4 - stronglyRelatedJobs.length);
+
+  const fallbackJobs =
+    remainingSlots > 0
+      ? await jobsModel
+          .find({
+            _id: { $nin: [job._id, ...existingIds] },
+            status: "published",
+          })
+          .sort({ featured: -1, createdAt: -1 })
+          .limit(remainingSlots)
+      : [];
+
   return {
     job,
-    relatedJobs,
+    relatedJobs: [...stronglyRelatedJobs, ...fallbackJobs],
   };
 }
 
@@ -188,6 +217,7 @@ async function deleteJob(id: string) {
 export const jobsService = {
   createJob,
   getAllJobs,
+  getFeaturedJobs,
   getJobBySlug,
   getJobById,
   updateJob,

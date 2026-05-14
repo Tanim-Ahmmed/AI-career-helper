@@ -1,5 +1,9 @@
 import { api } from "@/services/api";
-import type { PaginatedApplicationsResponse, Application } from "@/types/application";
+import type {
+  PaginatedApplicationsResponse,
+  Application,
+  UpdateApplicationPayload,
+} from "@/types/application";
 import type { AuthUser } from "@/types/auth";
 import type { PaginatedBlogsResponse } from "@/types/blog";
 import type { AdminDashboardResponse, UserDashboardResponse } from "@/types/dashboard";
@@ -80,6 +84,16 @@ export async function fetchAdminApplications() {
       limit: 24,
     },
   });
+
+  return data.data;
+}
+
+export async function updateAdminApplication(id: string, payload: UpdateApplicationPayload) {
+  const { data } = await api.patch<{
+    success: boolean;
+    message: string;
+    data: Application;
+  }>(`/applications/admin/${id}`, payload);
 
   return data.data;
 }

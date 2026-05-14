@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { GlassCard } from "@/components/cards/glass-card";
+import { DashboardListLoadingShell } from "@/components/shared/loading-shells";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionBadge } from "@/components/shared/section-badge";
 import { fetchAdminBlogs } from "@/services/dashboard";
@@ -12,6 +13,10 @@ export default function AdminBlogsPage() {
     queryKey: ["admin-blogs"],
     queryFn: fetchAdminBlogs,
   });
+
+  if (blogsQuery.isLoading) {
+    return <DashboardListLoadingShell items={4} />;
+  }
 
   return (
     <div className="space-y-4">

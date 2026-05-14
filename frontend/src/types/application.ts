@@ -2,8 +2,7 @@ import type { Job } from "@/types/job";
 
 export type ApplicationStatus =
   | "pending"
-  | "reviewing"
-  | "shortlisted"
+  | "reviewed"
   | "interview"
   | "accepted"
   | "rejected";
@@ -42,4 +41,16 @@ export interface PaginatedApplicationsResponse {
     total: number;
     totalPages: number;
   };
+}
+
+export interface CreateApplicationPayload {
+  jobId: string;
+  resumeUrl?: string;
+  coverLetter?: string;
+}
+
+export interface UpdateApplicationPayload {
+  applicationStatus: ApplicationStatus;
+  interviewDate?: string | null;
+  feedback?: string;
 }

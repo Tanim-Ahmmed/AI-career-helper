@@ -36,6 +36,8 @@ export interface AuthResponseUser {
   profession?: string;
   role: UserRole;
   aiUsageCount: number;
+  savedJobs?: string[];
+  appliedJobs?: string[];
 }
 
 export interface AuthResponse {

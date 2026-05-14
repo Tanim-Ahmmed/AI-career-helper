@@ -79,7 +79,13 @@ export function buildPlatformActivityTimeline(input: {
 }
 
 export function buildApplicationStatusAnalytics(applications: Application[]) {
-  const statusMap = new Map<string, number>();
+  const statusMap = new Map<string, number>([
+    ["pending", 0],
+    ["reviewed", 0],
+    ["interview", 0],
+    ["accepted", 0],
+    ["rejected", 0],
+  ]);
 
   applications.forEach((application) => {
     statusMap.set(
@@ -88,10 +94,12 @@ export function buildApplicationStatusAnalytics(applications: Application[]) {
     );
   });
 
-  return Array.from(statusMap.entries()).map(([label, value]) => ({
-    label,
-    value,
-  }));
+  return Array.from(statusMap.entries())
+    .map(([label, value]) => ({
+      label,
+      value,
+    }))
+    .filter((entry) => entry.value > 0);
 }
 
 export function buildPipelineAnalytics(

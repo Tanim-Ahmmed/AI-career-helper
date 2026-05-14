@@ -44,6 +44,31 @@ async function getAdminBlogs(query: BlogsQuery) {
   };
 }
 
+async function getPublicBlogs(query: BlogsQuery) {
+  const page = query.page ?? 1;
+  const limit = query.limit ?? 9;
+  const skip = (page - 1) * limit;
+  const filter = buildBlogsFilter({
+    ...query,
+    status: "published",
+  });
+
+  const [blogs, total] = await Promise.all([
+    blogsModel.find(filter).sort({ featured: -1, publishedAt: -1, updatedAt: -1 }).skip(skip).limit(limit),
+    blogsModel.countDocuments(filter),
+  ]);
+
+  return {
+    blogs,
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit) || 1,
+    },
+  };
+}
+
 export const blogsService = {
   async getStatus() {
     return {
@@ -54,4 +79,5 @@ export const blogsService = {
     };
   },
   getAdminBlogs,
+  getPublicBlogs,
 };

@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { protect, restrictTo } from "../../middleware/auth";
+import { optionalProtect, protect, restrictTo } from "../../middleware/auth";
 import { validateRequest } from "../../middleware/validate-request";
 import { jobsController } from "./jobs.controller";
 import {
@@ -12,8 +12,8 @@ import {
 
 export const jobsRoutes = Router();
 
-jobsRoutes.get("/", validateRequest(jobsQuerySchema), jobsController.getAllJobs);
-jobsRoutes.get("/:slug", validateRequest(jobSlugParamSchema), jobsController.getJobBySlug);
+jobsRoutes.get("/", optionalProtect, validateRequest(jobsQuerySchema), jobsController.getAllJobs);
+jobsRoutes.get("/featured", jobsController.getFeaturedJobs);
 
 jobsRoutes.post(
   "/",
@@ -37,3 +37,5 @@ jobsRoutes.delete(
   restrictTo("admin"),
   jobsController.deleteJob,
 );
+
+jobsRoutes.get("/:slug", validateRequest(jobSlugParamSchema), jobsController.getJobBySlug);

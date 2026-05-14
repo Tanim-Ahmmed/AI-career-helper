@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import {
+  ArrowLeft,
   BarChart3,
   BookOpenText,
   BriefcaseBusiness,
@@ -13,17 +14,21 @@ import {
   MessageSquareQuote,
   LogOut,
   Menu,
+  PanelsTopLeft,
   Settings,
   ShieldCheck,
   Sparkles,
   UserCircle2,
   Users2,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/shared/container";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { GradientButton } from "@/components/shared/gradient-button";
+import { getErrorMessage } from "@/lib/api-error";
 import { cn } from "@/lib/utils";
 import { logout } from "@/services/auth";
 import { useAuthStore } from "@/store/auth-store";
@@ -48,16 +53,19 @@ const adminNavigation = [
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
+const publicQuickLinks = [
+  { href: "/", label: "Back to Home", icon: ArrowLeft },
+  { href: "/jobs", label: "Browse Jobs", icon: BriefcaseBusiness },
+  { href: "/companies", label: "Companies", icon: PanelsTopLeft },
+  { href: "/blogs", label: "Blogs", icon: BookOpenText },
+];
+
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-const user = useAuthStore((state) => state.user);
-
-const hydrated = useAuthStore((state) => state.hydrated);
-
-const clearSession = useAuthStore(
-  (state) => state.clearSession
-);
+  const user = useAuthStore((state) => state.user);
+  const hydrated = useAuthStore((state) => state.hydrated);
+  const clearSession = useAuthStore((state) => state.clearSession);
 
   useEffect(() => {
     if (!hydrated || !user) {
@@ -119,11 +127,11 @@ const clearSession = useAuthStore(
               <div className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-secondary to-accent text-white shadow-lg shadow-primary/20">
                 <Sparkles className="size-5" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
                   {user.role === "admin" ? "Admin Console" : "Career Hub"}
                 </p>
-                <p className="text-base font-semibold text-foreground">{user.name}</p>
+                <p className="break-words text-base font-semibold text-foreground">{user.name}</p>
                 <p className="text-sm text-muted-foreground">
                   {user.profession || (user.role === "admin" ? "Platform Admin" : "Career Builder")}
                 </p>
@@ -162,6 +170,28 @@ const clearSession = useAuthStore(
                 Resume analysis, cover letters, and interview coaching all run through the protected Gemini workflow.
               </p>
             </div>
+
+            <div className="mt-4 space-y-3 rounded-[1.6rem] border border-white/15 bg-background/60 p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
+                Public routes
+              </p>
+              <div className="grid gap-2">
+                {publicQuickLinks.map((item) => {
+                  const Icon = item.icon;
+
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="inline-flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium text-muted-foreground transition-all duration-200 hover:bg-white/60 hover:text-foreground dark:hover:bg-slate-900/70"
+                    >
+                      <Icon className="size-4" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
           </aside>
 
           <section className="min-w-0">
@@ -181,18 +211,32 @@ const clearSession = useAuthStore(
               </div>
 
               <div className="flex items-center gap-3">
+                <GradientButton asChild className="hidden xl:inline-flex">
+                  <Link href="/">Back to Home</Link>
+                </GradientButton>
                 <ThemeToggle />
                 <Button
                   type="button"
                   variant="outline"
                   onClick={async () => {
+                    let logoutFailed = false;
+
                     try {
                       await logout();
-                    } catch {
-                      // Client session still gets cleared even if the request fails.
+                    } catch (error) {
+                      logoutFailed = true;
+                      toast.error(
+                        getErrorMessage(
+                          error,
+                          "Signed out on this device, but the server logout request failed.",
+                        ),
+                      );
                     }
 
                     clearSession();
+                    if (!logoutFailed) {
+                      toast.success("Logged out successfully.");
+                    }
                     router.push("/login");
                     router.refresh();
                   }}

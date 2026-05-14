@@ -50,6 +50,12 @@ html {
   scroll-behavior: auto;
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -87,6 +93,12 @@ body {
 }
 
 @layer utilities {
+  @keyframes shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
   .bg-grid {
     background-image:
       linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),

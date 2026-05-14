@@ -31,6 +31,17 @@ const getAllJobs = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getFeaturedJobs = catchAsync(async (req: Request, res: Response) => {
+  const limit = Number(req.query.limit) > 0 ? Number(req.query.limit) : 4;
+  const result = await jobsService.getFeaturedJobs(limit);
+
+  sendResponse(res, 200, {
+    success: true,
+    message: "Featured jobs retrieved successfully.",
+    data: result,
+  });
+});
+
 const getJobBySlug = catchAsync(async (req: Request, res: Response) => {
   const result = await jobsService.getJobBySlug(String(req.params.slug));
 
@@ -74,6 +85,7 @@ const deleteJob = catchAsync(async (req: Request, res: Response) => {
 export const jobsController = {
   createJob,
   getAllJobs,
+  getFeaturedJobs,
   getJobBySlug,
   getJobById,
   updateJob,

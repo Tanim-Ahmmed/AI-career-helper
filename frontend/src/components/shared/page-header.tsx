@@ -16,24 +16,24 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-5 rounded-[2rem] border border-border/60 p-8 shadow-glass glass-panel lg:flex-row lg:items-end lg:justify-between",
+        "glass-panel flex flex-col gap-5 rounded-[2rem] border border-border/60 px-5 py-6 shadow-glass sm:px-8 sm:py-8 lg:flex-row lg:items-end lg:justify-between",
         className,
       )}
     >
-      <div className="space-y-3">
+      <div className="min-w-0 space-y-3">
         {badge}
         <div className="space-y-2">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="break-words text-2xl font-semibold tracking-tight sm:text-4xl">
             {title}
           </h1>
           {description ? (
-            <p className="max-w-2xl text-base leading-7 text-muted-foreground">
+            <p className="max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
               {description}
             </p>
           ) : null}
         </div>
       </div>
-      {action ? <div className="flex shrink-0 items-center">{action}</div> : null}
+      {action ? <div className="flex w-full shrink-0 items-center lg:w-auto">{action}</div> : null}
     </div>
   );
 }

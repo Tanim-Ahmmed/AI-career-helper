@@ -22,7 +22,18 @@ const getAdminBlogs = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getPublicBlogs = catchAsync(async (req: Request, res: Response) => {
+  const result = await blogsService.getPublicBlogs(res.locals.validated?.query ?? req.query);
+
+  sendResponse(res, 200, {
+    success: true,
+    message: "Published blogs retrieved successfully.",
+    data: result,
+  });
+});
+
 export const blogsController = {
   getStatus,
   getAdminBlogs,
+  getPublicBlogs,
 };

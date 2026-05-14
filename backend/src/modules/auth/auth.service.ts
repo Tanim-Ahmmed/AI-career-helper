@@ -4,6 +4,7 @@ import { usersModel } from "../users/users.model";
 import { env } from "../../config/env";
 import { AppError } from "../../utils/app-error";
 import { signToken } from "../../utils/jwt";
+import { SALT_ROUNDS } from "./auth.constants";
 import type {
   AuthResponse,
   LoginPayload,
@@ -11,8 +12,6 @@ import type {
   SafeUserDocument,
 } from "./auth.interface";
 import type { SignOptions } from "jsonwebtoken";
-
-const SALT_ROUNDS = 12;
 
 function serializeUser(user: SafeUserDocument) {
   return {
@@ -24,6 +23,8 @@ function serializeUser(user: SafeUserDocument) {
     profession: user.profession,
     role: user.role,
     aiUsageCount: user.aiUsageCount,
+    savedJobs: user.savedJobs.map((jobId) => jobId.toString()),
+    appliedJobs: user.appliedJobs.map((jobId) => jobId.toString()),
   };
 }
 

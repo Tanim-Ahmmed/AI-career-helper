@@ -5,10 +5,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Copy, FileText, PenLine, Sparkles, Target } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 import { GlassCard } from "@/components/cards/glass-card";
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
+import { getErrorMessage } from "@/lib/api-error";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionBadge } from "@/components/shared/section-badge";
 import { Button } from "@/components/ui/button";
@@ -48,6 +50,15 @@ export default function CoverLettersPage() {
     onSuccess: async (result) => {
       setGeneratedLetter(result);
       await queryClient.invalidateQueries({ queryKey: ["ai-history"] });
+      toast.success("Cover letter generated successfully.");
+    },
+    onError: (error) => {
+      toast.error(
+        getErrorMessage(
+          error,
+          "Unable to generate the cover letter right now. Please verify the Gemini backend configuration and try again.",
+        ),
+      );
     },
   });
 
@@ -177,13 +188,6 @@ export default function CoverLettersPage() {
             >
               <textarea className={`${inputClassName} min-h-[120px] py-3`} {...form.register("additionalContext")} />
             </Field>
-
-            {generateCoverLetterMutation.error ? (
-              <p className="rounded-2xl border border-rose-300/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 dark:border-rose-400/20 dark:text-rose-300">
-                Unable to generate the cover letter right now. Please verify the Gemini backend configuration and try again.
-              </p>
-            ) : null}
-
             <div className="flex justify-end">
               <Button type="submit" size="lg" disabled={generateCoverLetterMutation.isPending}>
                 {generateCoverLetterMutation.isPending ? "Generating..." : "Generate Cover Letter"}
@@ -229,8 +233,9 @@ export default function CoverLettersPage() {
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={async () => {
+                  onClick={async () => {
                       await navigator.clipboard.writeText(activeLetter.fullLetter);
+                      toast.success("Cover letter copied to clipboard.");
                     }}
                   >
                     <Copy className="mr-2 size-4" />

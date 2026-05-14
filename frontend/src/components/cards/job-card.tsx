@@ -1,13 +1,16 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight, BriefcaseBusiness, Clock3, MapPin, Sparkles } from "lucide-react";
 
 import { GlassCard } from "@/components/cards/glass-card";
+import { JobActionButtons } from "@/components/shared/job-action-buttons";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/store/auth-store";
 import type { Job } from "@/types/job";
 
-function formatSalary(
-  salary: Job["salary"],
-) {
+function formatSalary(salary: Job["salary"]) {
   const formatter = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: salary.currency || "USD",
@@ -25,12 +28,23 @@ function formatDeadline(date: string) {
   }).format(new Date(date));
 }
 
-export function JobCard({ job }: { job: Job }) {
+export function JobCard({
+  job,
+  onApply,
+}: {
+  job: Job;
+  onApply?: () => void;
+}) {
+  const router = useRouter();
+  const user = useAuthStore((state) => state.user);
+  const isSaved = Boolean(user?.savedJobs?.includes(job._id));
+  const hasApplied = Boolean(user?.appliedJobs?.includes(job._id));
+
   return (
-    <GlassCard className="flex h-full flex-col justify-between gap-6 rounded-[2rem] border-white/15 bg-white/60 p-6 dark:bg-slate-950/50">
-      <div className="space-y-5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="space-y-3">
+    <GlassCard className="flex h-full min-w-0 flex-col justify-between gap-6 overflow-hidden rounded-[2rem] border-white/15 bg-white/60 p-5 dark:bg-slate-950/50 sm:p-6">
+      <div className="min-w-0 space-y-5">
+        <div className="flex min-w-0 items-start justify-between gap-4">
+          <div className="min-w-0 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-primary">
                 {job.category}
@@ -42,34 +56,34 @@ export function JobCard({ job }: { job: Job }) {
                 </span>
               ) : null}
             </div>
-            <div>
-              <h3 className="text-xl font-semibold tracking-tight text-foreground">
+            <div className="min-w-0">
+              <h3 className="line-clamp-2 text-xl font-semibold tracking-tight text-foreground">
                 {job.title}
               </h3>
-              <p className="mt-2 text-sm text-muted-foreground">{job.company}</p>
+              <p className="mt-2 line-clamp-1 text-sm text-muted-foreground">{job.company}</p>
             </div>
           </div>
 
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary xl:size-10 2xl:size-11">
             <BriefcaseBusiness className="size-5" />
           </div>
         </div>
 
-        <p className="text-sm leading-7 text-muted-foreground">
+        <p className="line-clamp-3 text-sm leading-7 text-muted-foreground">
           {job.shortDescription}
         </p>
 
         <div className="grid gap-3 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
-            <MapPin className="size-4 text-secondary" />
-            <span>
-              {job.location} • {job.workplaceType}
+            <MapPin className="size-4 shrink-0 text-secondary" />
+            <span className="min-w-0 break-words">
+              {job.location} / {job.workplaceType}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <Clock3 className="size-4 text-secondary" />
-            <span>
-              {job.employmentType} • Deadline {formatDeadline(job.applicationDeadline)}
+            <Clock3 className="size-4 shrink-0 text-secondary" />
+            <span className="min-w-0 break-words">
+              {job.employmentType} / Deadline {formatDeadline(job.applicationDeadline)}
             </span>
           </div>
         </div>
@@ -78,18 +92,14 @@ export function JobCard({ job }: { job: Job }) {
           <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
             Salary Range
           </p>
-          <p className="mt-2 text-base font-semibold text-foreground">
-            {formatSalary(job.salary)}
-          </p>
+          <p className="mt-2 text-base font-semibold text-foreground">{formatSalary(job.salary)}</p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           {job.skillsRequired.slice(0, 3).map((skill) => (
             <span
               key={skill}
-              className={cn(
-                "rounded-full border border-border/70 px-3 py-1 text-xs font-medium text-muted-foreground",
-              )}
+              className={cn("rounded-full border border-border/70 px-3 py-1 text-xs font-medium text-muted-foreground")}
             >
               {skill}
             </span>
@@ -97,17 +107,28 @@ export function JobCard({ job }: { job: Job }) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-4 border-t border-border/60 pt-5">
-        <div className="text-sm text-muted-foreground">
-          {job.views} views • {job.applicantsCount} applicants
+      <div className="flex flex-col gap-4 border-t border-border/60 pt-5">
+        <div className="flex-1 break-words text-sm text-muted-foreground">
+          {job.views} views / {job.applicantsCount} applicants
         </div>
-        <Link
-          href={`/jobs/${job.slug}`}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors duration-200 hover:text-secondary"
-        >
-          View details
-          <ArrowRight className="size-4" />
-        </Link>
+        <div className="flex w-full flex-col gap-3">
+          <Link
+            href={`/jobs/${job.slug}`}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors duration-200 hover:text-secondary"
+          >
+            View details
+            <ArrowRight className="size-4" />
+          </Link>
+          {user?.role === "user" ? (
+            <JobActionButtons
+              jobId={job._id}
+              variant="inline"
+              hasApplied={hasApplied}
+              isSaved={isSaved}
+              onApply={onApply ?? (() => router.push(`/jobs/${job.slug}`))}
+            />
+          ) : null}
+        </div>
       </div>
     </GlassCard>
   );

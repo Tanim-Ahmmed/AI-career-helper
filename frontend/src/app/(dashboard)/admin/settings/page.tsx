@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
+import { DashboardListLoadingShell } from "@/components/shared/loading-shells";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionBadge } from "@/components/shared/section-badge";
 import { fetchAdminDashboard } from "@/services/dashboard";
@@ -14,6 +15,10 @@ export default function AdminSettingsPage() {
   });
 
   const stats = adminDashboardQuery.data?.stats;
+
+  if (adminDashboardQuery.isLoading) {
+    return <DashboardListLoadingShell items={3} columnsClassName="grid gap-4 md:grid-cols-2 xl:grid-cols-3" />;
+  }
 
   return (
     <div className="space-y-4">

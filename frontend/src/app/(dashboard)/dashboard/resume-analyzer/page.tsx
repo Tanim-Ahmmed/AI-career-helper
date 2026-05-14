@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertTriangle, CheckCircle2, FileSearch, Sparkles, Target } from "lucide-react";
@@ -10,6 +11,7 @@ import { AlertTriangle, CheckCircle2, FileSearch, Sparkles, Target } from "lucid
 import { GlassCard } from "@/components/cards/glass-card";
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { EmptyState } from "@/components/shared/empty-state";
+import { getErrorMessage } from "@/lib/api-error";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionBadge } from "@/components/shared/section-badge";
 import { Button } from "@/components/ui/button";
@@ -49,6 +51,15 @@ export default function ResumeAnalyzerPage() {
     onSuccess: async (result) => {
       setAnalysisResult(result);
       await queryClient.invalidateQueries({ queryKey: ["ai-history"] });
+      toast.success("Resume analyzed successfully.");
+    },
+    onError: (error) => {
+      toast.error(
+        getErrorMessage(
+          error,
+          "Unable to analyze the resume right now. Please verify the Gemini backend configuration and try again.",
+        ),
+      );
     },
   });
 
@@ -131,13 +142,6 @@ export default function ResumeAnalyzerPage() {
             >
               <input className={inputClassName} {...form.register("targetSkills")} />
             </Field>
-
-            {analyzeResumeMutation.error ? (
-              <p className="rounded-2xl border border-rose-300/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 dark:border-rose-400/20 dark:text-rose-300">
-                Unable to analyze the resume right now. Please verify the Gemini backend configuration and try again.
-              </p>
-            ) : null}
-
             <div className="flex justify-end">
               <Button type="submit" size="lg" disabled={analyzeResumeMutation.isPending}>
                 {analyzeResumeMutation.isPending ? "Analyzing..." : "Analyze Resume"}

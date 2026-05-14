@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { GlassCard } from "@/components/cards/glass-card";
+import { DashboardListLoadingShell } from "@/components/shared/loading-shells";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionBadge } from "@/components/shared/section-badge";
 import { fetchAdminUsers } from "@/services/dashboard";
@@ -12,6 +13,12 @@ export default function AdminUsersPage() {
     queryKey: ["admin-users"],
     queryFn: fetchAdminUsers,
   });
+
+  if (usersQuery.isLoading) {
+    return (
+      <DashboardListLoadingShell items={6} columnsClassName="grid gap-4 md:grid-cols-2 xl:grid-cols-3" />
+    );
+  }
 
   return (
     <div className="space-y-4">

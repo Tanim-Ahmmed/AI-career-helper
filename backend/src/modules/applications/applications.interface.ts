@@ -2,8 +2,7 @@ import type { HydratedDocument, Types } from "mongoose";
 
 export type ApplicationStatus =
   | "pending"
-  | "reviewing"
-  | "shortlisted"
+  | "reviewed"
   | "interview"
   | "accepted"
   | "rejected";
@@ -23,6 +22,18 @@ export interface ApplicationsQuery {
   search?: string;
   page?: number;
   limit?: number;
+}
+
+export interface CreateApplicationPayload {
+  jobId: string;
+  resumeUrl?: string;
+  coverLetter?: string;
+}
+
+export interface UpdateApplicationPayload {
+  applicationStatus: ApplicationStatus;
+  interviewDate?: string | null;
+  feedback?: string;
 }
 
 export type ApplicationDocument = HydratedDocument<IApplication>;

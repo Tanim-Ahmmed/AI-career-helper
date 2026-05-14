@@ -19,8 +19,8 @@ function serializeUser(user: IUserDocument) {
     resumeUrl: user.resumeUrl,
     socialLinks: user.socialLinks,
     role: user.role,
-    savedJobs: user.savedJobs,
-    appliedJobs: user.appliedJobs,
+    savedJobs: user.savedJobs.map((jobId) => jobId.toString()),
+    appliedJobs: user.appliedJobs.map((jobId) => jobId.toString()),
     aiUsageCount: user.aiUsageCount,
     createdAt: user.createdAt?.toISOString(),
     updatedAt: user.updatedAt?.toISOString(),
@@ -152,6 +152,56 @@ async function getAdminUsers() {
   return users.map(serializeUser);
 }
 
+async function saveJob(userId: string, jobId: string) {
+  const job = await jobsModel.findById(jobId);
+
+  if (!job || job.status !== "published") {
+    throw new AppError("This job is not available to save.", 404);
+  }
+
+  const updatedUser = await usersModel
+    .findByIdAndUpdate(
+      userId,
+      {
+        $addToSet: {
+          savedJobs: job._id,
+        },
+      },
+      {
+        new: true,
+      },
+    )
+    .select("-password");
+
+  if (!updatedUser) {
+    throw new AppError("User not found.", 404);
+  }
+
+  return serializeUser(updatedUser);
+}
+
+async function unsaveJob(userId: string, jobId: string) {
+  const updatedUser = await usersModel
+    .findByIdAndUpdate(
+      userId,
+      {
+        $pull: {
+          savedJobs: jobId,
+        },
+      },
+      {
+        new: true,
+      },
+    )
+    .select("-password");
+
+  if (!updatedUser) {
+    throw new AppError("User not found.", 404);
+  }
+
+  return serializeUser(updatedUser);
+}
+
 export const usersService = {
   getStatus() {
     return {
@@ -167,4 +217,6 @@ export const usersService = {
   getUserDashboard,
   getAdminDashboard,
   getAdminUsers,
+  saveJob,
+  unsaveJob,
 };

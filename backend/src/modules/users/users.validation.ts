@@ -51,3 +51,11 @@ export const updateProfileSchema = z.object({
   params: z.object({}).default({}),
   query: z.object({}).default({}),
 });
+
+export const savedJobParamSchema = z.object({
+  body: z.object({}).default({}),
+  query: z.object({}).default({}),
+  params: z.object({
+    jobId: z.string().trim().min(1),
+  }),
+});

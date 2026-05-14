@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/cards/glass-card";
+import { getErrorMessage } from "@/lib/api-error";
 import { login, register } from "@/services/auth";
 import { useAuthStore } from "@/store/auth-store";
 
@@ -48,7 +49,6 @@ type AuthFormValues = {
 export function AuthForm({ mode }: { mode: AuthMode }) {
   const router = useRouter();
   const setSession = useAuthStore((state) => state.setSession);
-  const [serverError, setServerError] = useState<string | null>(null);
 
   const schema = mode === "login" ? loginSchema : registerSchema;
   const form = useForm<AuthFormValues>({
@@ -65,8 +65,6 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   });
 
   const onSubmit = form.handleSubmit(async (values) => {
-    setServerError(null);
-
     try {
       const response =
         mode === "login"
@@ -88,10 +86,18 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             });
 
       setSession(response);
+      toast.success(
+        mode === "login" ? "Login successful. Redirecting to your workspace." : "Account created successfully.",
+      );
       router.push(response.user.role === "admin" ? "/admin" : "/dashboard");
       router.refresh();
-    } catch {
-      setServerError("Unable to complete authentication. Please verify your details and try again.");
+    } catch (error) {
+      toast.error(
+        getErrorMessage(
+          error,
+          "Unable to complete authentication. Please verify your details and try again.",
+        ),
+      );
     }
   });
 
@@ -151,12 +157,6 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               <input className={inputClassName} {...form.register("skills")} />
             </Field>
           </>
-        ) : null}
-
-        {serverError ? (
-          <p className="rounded-2xl border border-rose-300/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 dark:border-rose-400/20 dark:text-rose-300">
-            {serverError}
-          </p>
         ) : null}
 
         <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">

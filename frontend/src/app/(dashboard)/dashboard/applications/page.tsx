@@ -1,9 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 
 import { GlassCard } from "@/components/cards/glass-card";
+import { EmptyState } from "@/components/shared/empty-state";
+import { DashboardListLoadingShell } from "@/components/shared/loading-shells";
 import { PageHeader } from "@/components/shared/page-header";
+import { PrimaryButton } from "@/components/shared/primary-button";
 import { SectionBadge } from "@/components/shared/section-badge";
 import { fetchMyApplications } from "@/services/dashboard";
 
@@ -12,6 +16,10 @@ export default function UserApplicationsPage() {
     queryKey: ["my-applications"],
     queryFn: fetchMyApplications,
   });
+
+  if (applicationsQuery.isLoading) {
+    return <DashboardListLoadingShell items={3} />;
+  }
 
   return (
     <div className="space-y-4">
@@ -41,7 +49,7 @@ export default function UserApplicationsPage() {
                     {application.applicationStatus}
                   </span>
                 </div>
-                <div className="grid gap-3 md:grid-cols-3">
+                <div className="grid gap-3 md:grid-cols-4">
                   <Meta label="Workplace" value={job?.workplaceType ?? "Not available"} />
                   <Meta label="Employment" value={job?.employmentType ?? "Not available"} />
                   <Meta
@@ -52,6 +60,18 @@ export default function UserApplicationsPage() {
                       year: "numeric",
                     }).format(new Date(application.updatedAt))}
                   />
+                  <Meta
+                    label="Interview"
+                    value={
+                      application.interviewDate
+                        ? new Intl.DateTimeFormat("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          }).format(new Date(application.interviewDate))
+                        : "Not scheduled"
+                    }
+                  />
                 </div>
                 <p className="text-sm leading-6 text-muted-foreground">
                   {application.feedback || "Feedback has not been attached to this application yet."}
@@ -60,11 +80,15 @@ export default function UserApplicationsPage() {
             );
           })
         ) : (
-          <GlassCard>
-            <p className="text-sm leading-6 text-muted-foreground">
-              No applications are attached to this account yet. When application submission flows expand, this page is ready for them.
-            </p>
-          </GlassCard>
+          <EmptyState
+            title="No applications submitted yet"
+            description="Apply from any live job detail page and your submissions will appear here with their latest status, timing, and feedback."
+            action={
+              <PrimaryButton asChild>
+                <Link href="/jobs">Browse jobs</Link>
+              </PrimaryButton>
+            }
+          />
         )}
       </div>
     </div>

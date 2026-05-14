@@ -26,7 +26,7 @@ const applicationsSchema = new Schema<IApplication>(
     },
     applicationStatus: {
       type: String,
-      enum: ["pending", "reviewing", "shortlisted", "interview", "accepted", "rejected"],
+      enum: ["pending", "reviewed", "interview", "accepted", "rejected"],
       default: "pending",
     },
     interviewDate: {
@@ -44,5 +44,8 @@ const applicationsSchema = new Schema<IApplication>(
     versionKey: false,
   },
 );
+
+applicationsSchema.index({ userId: 1, jobId: 1 }, { unique: true });
+applicationsSchema.index({ applicationStatus: 1, updatedAt: -1 });
 
 export const applicationsModel = model<IApplication>("Application", applicationsSchema);

@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/cards/glass-card";
+import { getErrorMessage } from "@/lib/api-error";
+import { DashboardFormLoadingShell } from "@/components/shared/loading-shells";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionBadge } from "@/components/shared/section-badge";
 import { fetchUserDashboard, updateProfile } from "@/services/dashboard";
@@ -30,7 +33,6 @@ type ProfileFormValues = {
 export default function ProfileSettingsPage() {
   const queryClient = useQueryClient();
   const updateUser = useAuthStore((state) => state.updateUser);
-  const [message, setMessage] = useState<string | null>(null);
 
   const dashboardQuery = useQuery({
     queryKey: ["user-dashboard"],
@@ -77,32 +79,38 @@ export default function ProfileSettingsPage() {
     });
   }, [dashboardQuery.data?.profile, form]);
 
+  if (dashboardQuery.isLoading && !dashboardQuery.data) {
+    return <DashboardFormLoadingShell />;
+  }
+
   const onSubmit = form.handleSubmit(async (values) => {
-    setMessage(null);
+    try {
+      const updatedProfile = await updateProfile({
+        name: values.name,
+        username: values.username,
+        profession: values.profession,
+        experienceLevel: values.experienceLevel,
+        bio: values.bio,
+        avatar: values.avatar,
+        resumeUrl: values.resumeUrl,
+        skills: values.skills
+          .split(",")
+          .map((skill) => skill.trim())
+          .filter(Boolean),
+        socialLinks: {
+          linkedin: values.linkedin,
+          github: values.github,
+          portfolio: values.portfolio,
+          website: values.website,
+        },
+      } as Partial<AuthUser>);
 
-    const updatedProfile = await updateProfile({
-      name: values.name,
-      username: values.username,
-      profession: values.profession,
-      experienceLevel: values.experienceLevel,
-      bio: values.bio,
-      avatar: values.avatar,
-      resumeUrl: values.resumeUrl,
-      skills: values.skills
-        .split(",")
-        .map((skill) => skill.trim())
-        .filter(Boolean),
-      socialLinks: {
-        linkedin: values.linkedin,
-        github: values.github,
-        portfolio: values.portfolio,
-        website: values.website,
-      },
-    } as Partial<AuthUser>);
-
-    updateUser(updatedProfile);
-    await queryClient.invalidateQueries({ queryKey: ["user-dashboard"] });
-    setMessage("Profile updated successfully.");
+      updateUser(updatedProfile);
+      await queryClient.invalidateQueries({ queryKey: ["user-dashboard"] });
+      toast.success("Profile updated successfully.");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Unable to save your profile right now."));
+    }
   });
 
   return (
@@ -159,9 +167,6 @@ export default function ProfileSettingsPage() {
               <input className={inputClassName} {...form.register("website")} />
             </Field>
           </div>
-
-          {message ? <p className="text-sm text-accent">{message}</p> : null}
-
           <div className="flex justify-end">
             <Button type="submit" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting ? "Saving..." : "Save profile"}

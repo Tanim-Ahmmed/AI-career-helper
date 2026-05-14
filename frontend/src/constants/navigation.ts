@@ -3,21 +3,22 @@ export type NavigationItem = {
   href: string;
 };
 
-export const publicNavItems: NavigationItem[] = [
+export const corePublicNavItems: NavigationItem[] = [
   { label: "Home", href: "/" },
   { label: "Jobs", href: "/jobs" },
   { label: "Companies", href: "/companies" },
   { label: "Blogs", href: "/blogs" },
   { label: "About", href: "/about" },
+];
+
+export const publicNavItems: NavigationItem[] = [
+  ...corePublicNavItems,
   { label: "Login", href: "/login" },
 ];
 
 export const loggedInNavItems: NavigationItem[] = [
+  ...corePublicNavItems,
   { label: "Dashboard", href: "/dashboard" },
-  { label: "Applications", href: "/dashboard/applications" },
-  { label: "Saved Jobs", href: "/dashboard/saved-jobs" },
-  { label: "AI Tools", href: "/dashboard/resume-analyzer" },
-  { label: "Profile", href: "/dashboard/profile-settings" },
 ];
 
 export const resourceMenuItems: NavigationItem[] = [

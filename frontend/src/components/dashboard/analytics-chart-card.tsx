@@ -17,10 +17,10 @@ export function AnalyticsChartCard({
   className?: string;
 }) {
   return (
-    <GlassCard className={cn("space-y-5", className)}>
+    <GlassCard className={cn("min-w-0 space-y-5", className)}>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
-          <h2 className="text-xl font-semibold text-foreground">{title}</h2>
+        <div className="min-w-0 space-y-1">
+          <h2 className="break-words text-xl font-semibold text-foreground">{title}</h2>
           {description ? (
             <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
               {description}

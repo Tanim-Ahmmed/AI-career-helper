@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -19,13 +20,17 @@ import {
 import { useState } from "react";
 
 import { GlassCard } from "@/components/cards/glass-card";
+import { JobCard } from "@/components/cards/job-card";
+import { SkeletonCard } from "@/components/cards/skeleton-card";
 import { Container } from "@/components/shared/container";
+import { EmptyState } from "@/components/shared/empty-state";
 import { GradientButton } from "@/components/shared/gradient-button";
 import { PrimaryButton } from "@/components/shared/primary-button";
 import { SectionBadge } from "@/components/shared/section-badge";
 import { SectionSubtitle } from "@/components/shared/section-subtitle";
 import { SectionTitle } from "@/components/shared/section-title";
 import { cn } from "@/lib/utils";
+import { fetchFeaturedJobs } from "@/services/jobs";
 
 const companyLogos = [
   "LumaForge",
@@ -34,37 +39,6 @@ const companyLogos = [
   "PulseGrid",
   "Cloudmint",
   "Altitude",
-];
-
-const featuredJobs = [
-  {
-    title: "Senior Product Designer",
-    company: "Northstar Labs",
-    location: "Remote",
-    salary: "$110k - $145k",
-    tags: ["Figma", "Design Systems", "Growth"],
-  },
-  {
-    title: "Frontend Engineer",
-    company: "Cloudmint",
-    location: "New York, USA",
-    salary: "$120k - $160k",
-    tags: ["Next.js", "TypeScript", "Motion"],
-  },
-  {
-    title: "AI Product Analyst",
-    company: "Synthex",
-    location: "London, UK",
-    salary: "$95k - $132k",
-    tags: ["Analytics", "Prompting", "Strategy"],
-  },
-  {
-    title: "Developer Advocate",
-    company: "PulseGrid",
-    location: "Berlin, DE",
-    salary: "$100k - $140k",
-    tags: ["Content", "Community", "APIs"],
-  },
 ];
 
 const aiFeatures = [
@@ -220,12 +194,17 @@ function TrustedCompaniesSection() {
 }
 
 function FeaturedJobsSection() {
+  const featuredJobsQuery = useQuery({
+    queryKey: ["featured-jobs"],
+    queryFn: () => fetchFeaturedJobs(4),
+  });
+
   return (
     <section className="py-14 sm:py-18">
       <Container className="space-y-8">
         <SectionIntro
           badge="Featured Jobs"
-          title="Curated roles that fit ambitious candidates, not endless noise."
+          title="The best jobs for you."
           subtitle="Explore a tighter feed of high-signal opportunities with clear compensation, strong product teams, and skill-aligned recommendations."
           action={
             <PrimaryButton asChild variant="outline">
@@ -237,55 +216,37 @@ function FeaturedJobsSection() {
           }
         />
 
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-          {featuredJobs.map((job, index) => (
-            <motion.div
-              key={job.title}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.5, delay: index * 0.06, ease: "easeOut" }}
-            >
-              <GlassCard className="flex h-full flex-col justify-between gap-6 rounded-[2rem] border-white/15 bg-white/60 dark:bg-slate-950/50">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-primary">
-                      {job.location}
-                    </span>
-                    <span className="text-sm font-medium text-muted-foreground">
-                      {job.salary}
-                    </span>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-semibold text-foreground">
-                      {job.title}
-                    </h3>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      {job.company}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {job.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full border border-border/70 px-3 py-1 text-xs font-medium text-muted-foreground"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <Link
-                  href="/jobs"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors duration-200 hover:text-secondary"
-                >
-                  View role
-                  <ArrowRight className="size-4" />
-                </Link>
-              </GlassCard>
-            </motion.div>
-          ))}
-        </div>
+        {featuredJobsQuery.isLoading ? (
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <SkeletonCard key={index} />
+            ))}
+          </div>
+        ) : featuredJobsQuery.data?.length ? (
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3">
+            {featuredJobsQuery.data.map((job, index) => (
+              <motion.div
+                key={job._id}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.5, delay: index * 0.06, ease: "easeOut" }}
+              >
+                <JobCard job={job} />
+              </motion.div>
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            title="Featured jobs will appear here"
+            description="Publish and feature a role from the admin dashboard to surface it instantly on the homepage."
+            action={
+              <PrimaryButton asChild variant="outline">
+                <Link href="/jobs">Browse all jobs</Link>
+              </PrimaryButton>
+            }
+          />
+        )}
       </Container>
     </section>
   );

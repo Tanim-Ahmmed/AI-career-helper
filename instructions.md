@@ -855,11 +855,8 @@ STOP AFTER COMPLETION.
 ---
 
 ## STEP 21
-Add loading states, transitions, polish.
+Add loading states, skeleton transitions, and UI polish.
 
-STOP AFTER COMPLETION.
-
----
 
 ## STEP 22
 Final responsiveness optimization.
@@ -869,36 +866,256 @@ STOP AFTER COMPLETION.
 ---
 
 ## STEP 23
-Deployment optimization.
+Implement missing public pages and critical navigation fixes.
+
+Requirements:
+
+Create fully designed and responsive public pages:
+- Companies
+- About
+- Contact
+- Privacy Policy
+
+Rules:
+- No placeholder content
+- Maintain existing SaaS design system
+- Use reusable section components
+- Maintain glassmorphism UI consistency
+- Support dark mode
+- Fully responsive
+- Add proper hero/banner section for each page
+- Add meaningful CTA sections
+- Add animations using Framer Motion where appropriate
+- Add proper metadata and page structure
+
+Navigation Fixes:
+- Add clear "Back to Home" navigation/action inside dashboard layout
+- Ensure dashboard users can navigate to public pages easily
+- Improve navbar route consistency across authenticated and unauthenticated states
+
+Dropdown Fixes:
+- Fix resource dropdown hover behavior
+- Fix authenticated profile dropdown interaction
+- Dropdown menus must remain interactive and clickable
+- Prevent dropdown from disappearing while moving cursor to menu content
+- Ensure mobile dropdown behavior is smooth and accessible
+- Improve dropdown animation polish
+
+After completion:
+- test all routes
+- verify no 404 pages remain from navbar links
+- verify dropdown usability on desktop and mobile
+- stop completely
+- wait for approval
 
 STOP AFTER COMPLETION.
 
 ---
 
-# FINAL PROJECT GOAL
+## STEP 24
+Implement complete frontend-backend CRUD integration and real application workflows.
 
-The final project must:
-- look like a real SaaS startup
-- feel premium
-- be responsive
-- be smooth
-- contain meaningful AI
-- demonstrate production-level frontend architecture
-- demonstrate backend engineering skills
-- demonstrate clean UI/UX thinking
-- demonstrate reusable component architecture
-- demonstrate professional animations
+Requirements:
 
-The project must impress:
-- recruiters
-- senior developers
-- evaluators
-- clients
+First fully analyze the current backend implementation before modifying frontend flows.
 
-The project should never feel like:
-- a tutorial project
-- a beginner project
-- a university assignment
+Verify backend functionality for:
+- create job
+- update job
+- delete job
+- get single job
+- get all jobs
+- apply to job
+- save/bookmark job
+- user applications
+- admin job management
 
-It must feel like:
-"A real startup product."
+If backend endpoints are missing or incomplete:
+- implement/fix them first
+- ensure proper validation
+- ensure authorization works correctly
+- ensure role-based permissions work properly
+
+Frontend Integration Requirements:
+
+Admin Features:
+- fully functional create job form
+- update/edit job flow
+- delete confirmation modal
+- optimistic UI updates where appropriate
+- loading states for mutations
+- success/error toast notifications
+- proper form validation
+
+User Features:
+- apply to job workflow
+- save/bookmark jobs
+- view applied jobs
+- application submission feedback
+- duplicate application prevention
+- proper authentication checks before applying
+
+Toast & Feedback System:
+- show success toast after:
+  - job created
+  - job updated
+  - job deleted
+  - application submitted
+  - job saved
+  - login/register success
+- show proper error toast for API failures
+- ensure all async actions have user feedback
+
+Data Synchronization:
+- use TanStack Query invalidation properly
+- refetch relevant data after mutations
+- ensure UI updates instantly after actions
+- remove stale UI states
+
+UX Requirements:
+- professional confirmation dialogs
+- disabled button states during loading
+- skeleton states during fetching
+- empty states for no jobs/applications
+- responsive modals/forms
+- maintain existing SaaS design consistency
+
+Testing Requirements:
+- manually verify all CRUD flows
+- verify frontend and backend communication
+- verify MongoDB data persistence
+- verify protected routes
+- verify admin-only functionality
+- verify application flow end-to-end
+
+After completion:
+- explain all implemented flows
+- explain backend/frontend integration
+- provide test instructions
+- stop completely
+- wait for approval
+
+STOP AFTER COMPLETION.
+
+---
+
+## STEP 25
+Implement and finalize the complete production-ready jobs and applications workflow system.
+
+Requirements:
+
+First fully analyze and verify the existing implementation before modifying anything.
+
+Critical Fixes:
+- debug why created jobs are not appearing in:
+  - featured jobs section
+  - jobs explore page
+  - related jobs section
+- verify frontend-backend synchronization
+- verify MongoDB data fetching consistency
+- verify published/featured filtering logic
+- fix all stale query or response mapping issues
+
+Backend Requirements:
+Verify and fully complete:
+- create job
+- update job
+- delete job
+- get single job
+- get all jobs
+- featured jobs API
+- apply to job
+- save/bookmark job
+- fetch user applications
+- admin application management
+
+Ensure:
+- proper validation
+- protected routes
+- role-based authorization
+- consistent API response structure
+- proper error handling
+- production-ready architecture
+
+Frontend Requirements:
+
+Admin Features:
+- fully functional create/edit/delete job flow
+- optimistic UI updates
+- proper loading states
+- confirmation modals
+- instant UI synchronization after mutations
+
+User Features:
+- apply to job workflow
+- save/bookmark jobs
+- applied jobs page
+- application tracking system
+- duplicate application prevention
+- authentication checks before protected actions
+
+Application Management System:
+Implement:
+- application status system:
+  - pending
+  - reviewed
+  - interview
+  - accepted
+  - rejected
+- admin application management UI
+- update application statuses
+- applicant management system
+- application analytics overview
+
+Toast & Feedback System:
+Ensure professional toast feedback for:
+- login/register
+- job create/update/delete
+- application submission
+- saved jobs
+- profile updates
+- AI actions
+- API errors
+
+Data Synchronization:
+- properly use TanStack Query invalidation
+- remove stale states
+- ensure real-time UI consistency
+- ensure newly created jobs appear instantly everywhere
+
+UX & UI Polish:
+- responsive tables/cards
+- loading skeletons
+- empty states
+- mobile dashboard optimization
+- smooth transitions
+- professional interaction feedback
+- maintain premium SaaS UI consistency
+
+Testing Requirements:
+Manually verify:
+- admin CRUD flows
+- frontend-backend communication
+- MongoDB persistence
+- featured jobs rendering
+- jobs listing rendering
+- application flow end-to-end
+- protected routes
+- responsive behavior
+
+Final Verification:
+- no broken flows
+- no missing data rendering
+- no stale UI states
+- successful frontend build
+- successful backend build
+- production-ready user experience
+
+After completion:
+- explain all fixes and implemented flows
+- explain frontend/backend synchronization
+- provide testing instructions
+- stop completely
+- wait for approval
+
+STOP AFTER COMPLETION.

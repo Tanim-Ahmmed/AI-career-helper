@@ -60,6 +60,26 @@ const getAdminUsers = catchAsync(async (_req: Request, res: Response) => {
   });
 });
 
+const saveJob = catchAsync(async (req: Request, res: Response) => {
+  const result = await usersService.saveJob(req.user!._id.toString(), String(req.params.jobId));
+
+  sendResponse(res, 200, {
+    success: true,
+    message: "Job saved successfully.",
+    data: result,
+  });
+});
+
+const unsaveJob = catchAsync(async (req: Request, res: Response) => {
+  const result = await usersService.unsaveJob(req.user!._id.toString(), String(req.params.jobId));
+
+  sendResponse(res, 200, {
+    success: true,
+    message: "Job removed from saved list successfully.",
+    data: result,
+  });
+});
+
 export const usersController = {
   getStatus,
   getProfile,
@@ -67,4 +87,6 @@ export const usersController = {
   getUserDashboard,
   getAdminDashboard,
   getAdminUsers,
+  saveJob,
+  unsaveJob,
 };

@@ -58,6 +58,7 @@ export function JobsExplorePage() {
   const { data, isLoading, isFetching, isError } = useJobsQuery(queryParams);
   const jobs = data?.jobs ?? [];
   const meta = data?.meta;
+  const visiblePages = meta ? getVisiblePageNumbers(meta.page, meta.totalPages) : [];
 
   const updateFilter = <K extends keyof JobsQueryParams>(
     key: K,
@@ -116,7 +117,7 @@ export function JobsExplorePage() {
         <section className="grid gap-6 xl:grid-cols-[300px_minmax(0,1fr)]">
           <aside
             className={cn(
-              "space-y-4 rounded-[2rem] border border-border/60 p-5 shadow-glass glass-panel",
+              "space-y-4 rounded-[2rem] border border-border/60 p-5 shadow-glass glass-panel xl:sticky xl:top-28 xl:self-start",
               showFilters ? "block" : "hidden xl:block",
             )}
           >
@@ -201,9 +202,9 @@ export function JobsExplorePage() {
             </div>
           </aside>
 
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] border border-border/60 px-4 py-4 shadow-glass glass-panel">
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm font-medium text-foreground">
                   {meta ? `${meta.total} opportunities found` : "Searching jobs..."}
                 </p>
@@ -217,7 +218,7 @@ export function JobsExplorePage() {
             </div>
 
             {isLoading ? (
-              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3">
                 {Array.from({ length: 8 }).map((_, index) => (
                   <SkeletonCard key={index} />
                 ))}
@@ -236,7 +237,7 @@ export function JobsExplorePage() {
               />
             ) : (
               <>
-                <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+                <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3">
                   {jobs.map((job) => (
                     <JobCard key={job._id} job={job} />
                   ))}
@@ -252,9 +253,7 @@ export function JobsExplorePage() {
                     >
                       Previous
                     </Button>
-                    {Array.from({ length: meta.totalPages }).map((_, index) => {
-                      const pageNumber = index + 1;
-
+                    {visiblePages.map((pageNumber) => {
                       return (
                         <Button
                           key={pageNumber}
@@ -284,6 +283,22 @@ export function JobsExplorePage() {
       </Container>
     </main>
   );
+}
+
+function getVisiblePageNumbers(currentPage: number, totalPages: number) {
+  if (totalPages <= 6) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  if (currentPage <= 3) {
+    return [1, 2, 3, 4, 5];
+  }
+
+  if (currentPage >= totalPages - 2) {
+    return Array.from({ length: 5 }, (_, index) => totalPages - 4 + index);
+  }
+
+  return [currentPage - 2, currentPage - 1, currentPage, currentPage + 1, currentPage + 2];
 }
 
 function FilterSelect({

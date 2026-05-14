@@ -11,6 +11,7 @@ import {
   DashboardDonutAnalyticsChart,
 } from "@/components/dashboard/dashboard-charts";
 import { GlassCard } from "@/components/cards/glass-card";
+import { DashboardContentLoadingShell } from "@/components/shared/loading-shells";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionBadge } from "@/components/shared/section-badge";
 import {
@@ -74,6 +75,10 @@ export default function AdminOverviewPage() {
     adminJobsQuery.data?.jobs ?? [],
     adminBlogsQuery.data?.blogs ?? [],
   );
+
+  if (adminDashboardQuery.isLoading) {
+    return <DashboardContentLoadingShell cards={4} blocks={3} />;
+  }
 
   return (
     <div className="space-y-4">

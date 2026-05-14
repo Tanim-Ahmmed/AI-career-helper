@@ -61,6 +61,31 @@ export interface JobDetailsResponse {
   relatedJobs: Job[];
 }
 
+export interface JobMutationPayload {
+  title: string;
+  company: string;
+  companyLogo?: string;
+  companyWebsite?: string;
+  employmentType: EmploymentType;
+  workplaceType: WorkplaceType;
+  category: string;
+  experienceLevel: string;
+  salary: JobSalary;
+  location: string;
+  skillsRequired: string[];
+  responsibilities: string[];
+  requirements: string[];
+  benefits: string[];
+  shortDescription: string;
+  description: string;
+  tags: string[];
+  applicantsCount?: number;
+  featured?: boolean;
+  status?: JobStatus;
+  views?: number;
+  applicationDeadline: string;
+}
+
 export interface JobsQueryParams {
   search?: string;
   category?: string;

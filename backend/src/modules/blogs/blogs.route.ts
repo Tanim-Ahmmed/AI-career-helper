@@ -8,6 +8,7 @@ import { blogsQuerySchema } from "./blogs.validation";
 export const blogRoutes = Router();
 
 blogRoutes.get("/status", blogsController.getStatus);
+blogRoutes.get("/", validateRequest(blogsQuerySchema), blogsController.getPublicBlogs);
 blogRoutes.get(
   "/admin",
   protect,
