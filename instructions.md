@@ -1119,3 +1119,26 @@ After completion:
 - wait for approval
 
 STOP AFTER COMPLETION.
+
+## STEP 26
+Prepare the backend architecture to work properly on Vercel deployment without changing the existing API structure.
+
+Requirements:
+- make Express backend compatible with Vercel serverless runtime
+- fix MongoDB connection buffering issues
+- implement reusable cached mongoose connection
+- ensure all /api/v1 routes work correctly
+- preserve existing API architecture
+- preserve existing frontend API usage
+- ensure production deployment compatibility on Vercel
+
+Verify:
+- jobs routes
+- auth routes
+- application routes
+- AI routes
+
+After fixing:
+- verify deployment readiness
+- explain required Vercel configuration
+- stop completely
